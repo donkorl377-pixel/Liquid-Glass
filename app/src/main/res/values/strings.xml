@@ -1,0 +1,4 @@
+<resources>
+    <string name="touch_name">Liquid Launcher Assistive Touch</string>
+    <string name="touch_desc">Shows a control centre tab at the screen edge and a floating button with Back, Home, Recent apps, Notifications, Lock and Screenshot. It notices which app is in front so daily time limits can work. It does not read your screen or collect any data.</string>
+</resources>

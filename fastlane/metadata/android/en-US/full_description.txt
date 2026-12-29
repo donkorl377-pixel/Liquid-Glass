@@ -1,0 +1,3 @@
+A home screen with a liquid-glass look: widgets, folders, lock screen, live wallpaper and a glass keyboard.
+
+It includes Glass Strike 3D, a battle game against computer players, or with friends over Bluetooth or an online room with voice chat.
