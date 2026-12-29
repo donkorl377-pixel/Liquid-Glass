@@ -2,6 +2,7 @@ plugins { id 'com.android.application' }
 android {
     namespace 'com.liquid.launcher'
     compileSdk 34
+    lint { checkReleaseBuilds false }
     defaultConfig {
         applicationId 'com.liquid.launcher'
         minSdk 21

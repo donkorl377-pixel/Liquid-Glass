@@ -1,0 +1,42 @@
+name: Release APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', 'build.gradle', 'settings.gradle', '.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build
+        run: gradle assembleRelease --no-daemon
+      - name: Sign and publish
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::warning::The app built, but the two signing secrets are not set, so nothing was published."
+            exit 0
+          fi
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          echo "$KEYSTORE_BASE64" | tr -d ' \r\n' | base64 -d > "$RUNNER_TEMP/release.p12"
+          "$tools/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk aligned.apk
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.p12" --ks-key-alias release \
+            --ks-pass env:KEYSTORE_PASSWORD --out LiquidLauncher.apk aligned.apk
+          "$tools/apksigner" verify LiquidLauncher.apk
+          rm "$RUNNER_TEMP/release.p12"
+          version=$(grep -oP "versionName '\K[^']+" app/build.gradle)
+          gh release view "$version" >/dev/null 2>&1 || gh release create "$version" --title "$version" --notes "Liquid Launcher $version"
+          gh release upload "$version" LiquidLauncher.apk --clobber
